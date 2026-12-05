@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Borivali Derasar Yatra</title>
+<style>
+  :root {
+    --bg: #faf9f7; --card: #ffffff; --text: #1f1c1a; --muted: #655e59;
+    --border: #e6e1dc; --accent: #7b2d3a; --on-accent: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151312; --card: #1f1c1b; --text: #f1ece8; --muted: #b5ada7;
+      --border: #38322f; --accent: #e9a3ac; --on-accent: #2a0d12;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+    font-size: 16px; line-height: 1.55; overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; }
+
+  .langs { display: flex; justify-content: center; align-items: center; gap: 4px; }
+  .langs button {
+    min-height: 44px; min-width: 72px; padding: 0 12px; cursor: pointer;
+    font: inherit; color: var(--muted); background: transparent;
+    border: 1px solid transparent; border-radius: 22px;
+  }
+  .langs button[aria-pressed="true"] {
+    color: var(--accent); border-color: var(--accent); font-weight: 700;
+  }
+  .sep { color: var(--border); }
+
+  h1 { font-size: 1.5rem; line-height: 1.35; text-align: center; margin: 24px 0 4px; }
+  .subtitle { text-align: center; color: var(--muted); margin: 0 0 24px; }
+
+  details {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; margin-bottom: 12px;
+  }
+  summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    min-height: 64px; padding: 12px 16px; cursor: pointer; list-style: none;
+    border-radius: 12px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .route-name { display: block; font-weight: 700; font-size: 1.0625rem; }
+  .route-count { display: block; color: var(--muted); }
+  .chevron {
+    flex: none; width: 10px; height: 10px; margin-right: 4px;
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg); transition: transform .2s;
+  }
+  details[open] .chevron { transform: rotate(225deg); }
+
+  .body { padding: 0 16px 8px; }
+  details[open] .body { animation: reveal .2s ease-out; }
+  details.no-anim .body { animation: none; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } }
+
+  .start {
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    width: 100%; min-height: 48px; padding: 10px 16px; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent);
+    font-weight: 700; text-decoration: none;
+  }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); }
+  li:first-child { border-top: 0; }
+  .num { flex: none; min-width: 20px; color: var(--accent); font-weight: 700; }
+  dl { margin: 0; flex: 1; }
+  dl div { margin-bottom: 4px; }
+  dt, dd { display: inline; margin: 0; }
+  dt { color: var(--muted); }
+  dt::after { content: ": "; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="langs" role="group" aria-label="Language / भाषा / ભાષા">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button>
+    <span class="sep" aria-hidden="true">|</span>
+    <button type="button" data-lang="hi" lang="hi" aria-pressed="false">हिन्दी</button>
+    <span class="sep" aria-hidden="true">|</span>
+    <button type="button" data-lang="gu" lang="gu" aria-pressed="false">ગુજરાતી</button>
+  </div>
+  <h1 id="title"></h1>
+  <p class="subtitle" id="subtitle"></p>
+  <div id="routes"></div>
+</main>
+
+<script>
+/* =====================================================================
+   DATA (edit this)
+   - Change only the text inside "quotes", the numbers, and true/false.
+   - Keep every comma, bracket and quote mark where it is.
+   - lat and lng are used only for navigation and are not shown as text.
+   ===================================================================== */
+
+const CONFIG = {
+  TRAVEL_MODE: "walking"   // "walking" or "driving"
+};
+
+const TEMPLES = [
+
+  // ===== ROUTE 1 =====
+  { id: "T01", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 1 name",  hi: "देरासर 1 का नाम",  gu: "દેરાસર 1 નું નામ" },
+    mulnayak: { en: "Mulnayak 1 name", hi: "मूलनायक 1 का नाम", gu: "મૂળનાયક 1 નું નામ" },
+    area:     { en: "Area 1",          hi: "क्षेत्र 1",          gu: "વિસ્તાર 1" } },
+  { id: "T02", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 2 name",  hi: "देरासर 2 का नाम",  gu: "દેરાસર 2 નું નામ" },
+    mulnayak: { en: "Mulnayak 2 name", hi: "मूलनायक 2 का नाम", gu: "મૂળનાયક 2 નું નામ" },
+    area:     { en: "Area 2",          hi: "क्षेत्र 2",          gu: "વિસ્તાર 2" } },
+  { id: "T03", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 3 name",  hi: "देरासर 3 का नाम",  gu: "દેરાસર 3 નું નામ" },
+    mulnayak: { en: "Mulnayak 3 name", hi: "मूलनायक 3 का नाम", gu: "મૂળનાયક 3 નું નામ" },
+    area:     { en: "Area 3",          hi: "क्षेत्र 3",          gu: "વિસ્તાર 3" } },
+  { id: "T04", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 4 name",  hi: "देरासर 4 का नाम",  gu: "દેરાસર 4 નું નામ" },
+    mulnayak: { en: "Mulnayak 4 name", hi: "मूलनायक 4 का नाम", gu: "મૂળનાયક 4 નું નામ" },
+    area:     { en: "Area 4",          hi: "क्षेत्र 4",          gu: "વિસ્તાર 4" } },
+  { id: "T05", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 5 name",  hi: "देरासर 5 का नाम",  gu: "દેરાસર 5 નું નામ" },
+    mulnayak: { en: "Mulnayak 5 name", hi: "मूलनायक 5 का नाम", gu: "મૂળનાયક 5 નું નામ" },
+    area:     { en: "Area 5",          hi: "क्षेत्र 5",          gu: "વિસ્તાર 5" } },
+
+  // ===== ROUTE 2 =====
+  { id: "T06", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 6 name",  hi: "देरासर 6 का नाम",  gu: "દેરાસર 6 નું નામ" },
+    mulnayak: { en: "Mulnayak 6 name", hi: "मूलनायक 6 का नाम", gu: "મૂળનાયક 6 નું નામ" },
+    area:     { en: "Area 6",          hi: "क्षेत्र 6",          gu: "વિસ્તાર 6" } },
+  { id: "T07", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 7 name",  hi: "देरासर 7 का नाम",  gu: "દેરાસર 7 નું નામ" },
+    mulnayak: { en: "Mulnayak 7 name", hi: "मूलनायक 7 का नाम", gu: "મૂળનાયક 7 નું નામ" },
+    area:     { en: "Area 7",          hi: "क्षेत्र 7",          gu: "વિસ્તાર 7" } },
+  { id: "T08", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 8 name",  hi: "देरासर 8 का नाम",  gu: "દેરાસર 8 નું નામ" },
+    mulnayak: { en: "Mulnayak 8 name", hi: "मूलनायक 8 का नाम", gu: "મૂળનાયક 8 નું નામ" },
+    area:     { en: "Area 8",          hi: "क्षेत्र 8",          gu: "વિસ્તાર 8" } },
+  { id: "T09", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 9 name",  hi: "देरासर 9 का नाम",  gu: "દેરાસર 9 નું નામ" },
+    mulnayak: { en: "Mulnayak 9 name", hi: "मूलनायक 9 का नाम", gu: "મૂળનાયક 9 નું નામ" },
+    area:     { en: "Area 9",          hi: "क्षेत्र 9",          gu: "વિસ્તાર 9" } },
+  { id: "T10", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 10 name",  hi: "देरासर 10 का नाम",  gu: "દેરાસર 10 નું નામ" },
+    mulnayak: { en: "Mulnayak 10 name", hi: "मूलनायक 10 का नाम", gu: "મૂળનાયક 10 નું નામ" },
+    area:     { en: "Area 10",          hi: "क्षेत्र 10",          gu: "વિસ્તાર 10" } },
+
+  // ===== ROUTE 3 =====
+  { id: "T11", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 11 name",  hi: "देरासर 11 का नाम",  gu: "દેરાસર 11 નું નામ" },
+    mulnayak: { en: "Mulnayak 11 name", hi: "मूलनायक 11 का नाम", gu: "મૂળનાયક 11 નું નામ" },
+    area:     { en: "Area 11",          hi: "क्षेत्र 11",          gu: "વિસ્તાર 11" } },
+  { id: "T12", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 12 name",  hi: "देरासर 12 का नाम",  gu: "દેરાસર 12 નું નામ" },
+    mulnayak: { en: "Mulnayak 12 name", hi: "मूलनायक 12 का नाम", gu: "મૂળનાયક 12 નું નામ" },
+    area:     { en: "Area 12",          hi: "क्षेत्र 12",          gu: "વિસ્તાર 12" } },
+  { id: "T13", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 13 name",  hi: "देरासर 13 का नाम",  gu: "દેરાસર 13 નું નામ" },
+    mulnayak: { en: "Mulnayak 13 name", hi: "मूलनायक 13 का नाम", gu: "મૂળનાયક 13 નું નામ" },
+    area:     { en: "Area 13",          hi: "क्षेत्र 13",          gu: "વિસ્તાર 13" } },
+  { id: "T14", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 14 name",  hi: "देरासर 14 का नाम",  gu: "દેરાસર 14 નું નામ" },
+    mulnayak: { en: "Mulnayak 14 name", hi: "मूलनायक 14 का नाम", gu: "મૂળનાયક 14 નું નામ" },
+    area:     { en: "Area 14",          hi: "क्षेत्र 14",          gu: "વિસ્તાર 14" } },
+  { id: "T15", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 15 name",  hi: "देरासर 15 का नाम",  gu: "દેરાસર 15 નું નામ" },
+    mulnayak: { en: "Mulnayak 15 name", hi: "मूलनायक 15 का नाम", gu: "મૂળનાયક 15 નું નામ" },
+    area:     { en: "Area 15",          hi: "क्षेत्र 15",          gu: "વિસ્તાર 15" } },
+
+  // ===== ROUTE 4 =====
+  { id: "T16", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 16 name",  hi: "देरासर 16 का नाम",  gu: "દેરાસર 16 નું નામ" },
+    mulnayak: { en: "Mulnayak 16 name", hi: "मूलनायक 16 का नाम", gu: "મૂળનાયક 16 નું નામ" },
+    area:     { en: "Area 16",          hi: "क्षेत्र 16",          gu: "વિસ્તાર 16" } },
+  { id: "T17", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 17 name",  hi: "देरासर 17 का नाम",  gu: "દેરાસર 17 નું નામ" },
+    mulnayak: { en: "Mulnayak 17 name", hi: "मूलनायक 17 का नाम", gu: "મૂળનાયક 17 નું નામ" },
+    area:     { en: "Area 17",          hi: "क्षेत्र 17",          gu: "વિસ્તાર 17" } },
+  { id: "T18", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 18 name",  hi: "देरासर 18 का नाम",  gu: "દેરાસર 18 નું નામ" },
+    mulnayak: { en: "Mulnayak 18 name", hi: "मूलनायक 18 का नाम", gu: "મૂળનાયક 18 નું નામ" },
+    area:     { en: "Area 18",          hi: "क्षेत्र 18",          gu: "વિસ્તાર 18" } },
+  { id: "T19", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 19 name",  hi: "देरासर 19 का नाम",  gu: "દેરાસર 19 નું નામ" },
+    mulnayak: { en: "Mulnayak 19 name", hi: "मूलनायक 19 का नाम", gu: "મૂળનાયક 19 નું નામ" },
+    area:     { en: "Area 19",          hi: "क्षेत्र 19",          gu: "વિસ્તાર 19" } },
+  { id: "T20", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 20 name",  hi: "देरासर 20 का नाम",  gu: "દેરાસર 20 નું નામ" },
+    mulnayak: { en: "Mulnayak 20 name", hi: "मूलनायक 20 का नाम", gu: "મૂળનાયક 20 નું નામ" },
+    area:     { en: "Area 20",          hi: "क्षेत्र 20",          gu: "વિસ્તાર 20" } },
+
+  // ===== ROUTE 5 =====
+  { id: "T21", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 21 name",  hi: "देरासर 21 का नाम",  gu: "દેરાસર 21 નું નામ" },
+    mulnayak: { en: "Mulnayak 21 name", hi: "मूलनायक 21 का नाम", gu: "મૂળનાયક 21 નું નામ" },
+    area:     { en: "Area 21",          hi: "क्षेत्र 21",          gu: "વિસ્તાર 21" } },
+  { id: "T22", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 22 name",  hi: "देरासर 22 का नाम",  gu: "દેરાસર 22 નું નામ" },
+    mulnayak: { en: "Mulnayak 22 name", hi: "मूलनायक 22 का नाम", gu: "મૂળનાયક 22 નું નામ" },
+    area:     { en: "Area 22",          hi: "क्षेत्र 22",          gu: "વિસ્તાર 22" } },
+  { id: "T23", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 23 name",  hi: "देरासर 23 का नाम",  gu: "દેરાસર 23 નું નામ" },
+    mulnayak: { en: "Mulnayak 23 name", hi: "मूलनायक 23 का नाम", gu: "મૂળનાયક 23 નું નામ" },
+    area:     { en: "Area 23",          hi: "क्षेत्र 23",          gu: "વિસ્તાર 23" } },
+  { id: "T24", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 24 name",  hi: "देरासर 24 का नाम",  gu: "દેરાસર 24 નું નામ" },
+    mulnayak: { en: "Mulnayak 24 name", hi: "मूलनायक 24 का नाम", gu: "મૂળનાયક 24 નું નામ" },
+    area:     { en: "Area 24",          hi: "क्षेत्र 24",          gu: "વિસ્તાર 24" } },
+  { id: "T25", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 25 name",  hi: "देरासर 25 का नाम",  gu: "દેરાસર 25 નું નામ" },
+    mulnayak: { en: "Mulnayak 25 name", hi: "मूलनायक 25 का नाम", gu: "મૂળનાયક 25 નું નામ" },
+    area:     { en: "Area 25",          hi: "क्षेत्र 25",          gu: "વિસ્તાર 25" } },
+
+  // ===== ROUTE 6 =====
+  { id: "T26", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 26 name",  hi: "देरासर 26 का नाम",  gu: "દેરાસર 26 નું નામ" },
+    mulnayak: { en: "Mulnayak 26 name", hi: "मूलनायक 26 का नाम", gu: "મૂળનાયક 26 નું નામ" },
+    area:     { en: "Area 26",          hi: "क्षेत्र 26",          gu: "વિસ્તાર 26" } },
+  { id: "T27", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 27 name",  hi: "देरासर 27 का नाम",  gu: "દેરાસર 27 નું નામ" },
+    mulnayak: { en: "Mulnayak 27 name", hi: "मूलनायक 27 का नाम", gu: "મૂળનાયક 27 નું નામ" },
+    area:     { en: "Area 27",          hi: "क्षेत्र 27",          gu: "વિસ્તાર 27" } },
+  { id: "T28", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 28 name",  hi: "देरासर 28 का नाम",  gu: "દેરાસર 28 નું નામ" },
+    mulnayak: { en: "Mulnayak 28 name", hi: "मूलनायक 28 का नाम", gu: "મૂળનાયક 28 નું નામ" },
+    area:     { en: "Area 28",          hi: "क्षेत्र 28",          gu: "વિસ્તાર 28" } },
+  { id: "T29", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 29 name",  hi: "देरासर 29 का नाम",  gu: "દેરાસર 29 નું નામ" },
+    mulnayak: { en: "Mulnayak 29 name", hi: "मूलनायक 29 का नाम", gu: "મૂળનાયક 29 નું નામ" },
+    area:     { en: "Area 29",          hi: "क्षेत्र 29",          gu: "વિસ્તાર 29" } },
+  { id: "T30", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 30 name",  hi: "देरासर 30 का नाम",  gu: "દેરાસર 30 નું નામ" },
+    mulnayak: { en: "Mulnayak 30 name", hi: "मूलनायक 30 का नाम", gu: "મૂળનાયક 30 નું નામ" },
+    area:     { en: "Area 30",          hi: "क्षेत्र 30",          gu: "વિસ્તાર 30" } },
+
+  // ===== ROUTE 7 =====
+  { id: "T31", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 31 name",  hi: "देरासर 31 का नाम",  gu: "દેરાસર 31 નું નામ" },
+    mulnayak: { en: "Mulnayak 31 name", hi: "मूलनायक 31 का नाम", gu: "મૂળનાયક 31 નું નામ" },
+    area:     { en: "Area 31",          hi: "क्षेत्र 31",          gu: "વિસ્તાર 31" } },
+  { id: "T32", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 32 name",  hi: "देरासर 32 का नाम",  gu: "દેરાસર 32 નું નામ" },
+    mulnayak: { en: "Mulnayak 32 name", hi: "मूलनायक 32 का नाम", gu: "મૂળનાયક 32 નું નામ" },
+    area:     { en: "Area 32",          hi: "क्षेत्र 32",          gu: "વિસ્તાર 32" } },
+  { id: "T33", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 33 name",  hi: "देरासर 33 का नाम",  gu: "દેરાસર 33 નું નામ" },
+    mulnayak: { en: "Mulnayak 33 name", hi: "मूलनायक 33 का नाम", gu: "મૂળનાયક 33 નું નામ" },
+    area:     { en: "Area 33",          hi: "क्षेत्र 33",          gu: "વિસ્તાર 33" } },
+  { id: "T34", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 34 name",  hi: "देरासर 34 का नाम",  gu: "દેરાસર 34 નું નામ" },
+    mulnayak: { en: "Mulnayak 34 name", hi: "मूलनायक 34 का नाम", gu: "મૂળનાયક 34 નું નામ" },
+    area:     { en: "Area 34",          hi: "क्षेत्र 34",          gu: "વિસ્તાર 34" } },
+  { id: "T35", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 35 name",  hi: "देरासर 35 का नाम",  gu: "દેરાસર 35 નું નામ" },
+    mulnayak: { en: "Mulnayak 35 name", hi: "मूलनायक 35 का नाम", gu: "મૂળનાયક 35 નું નામ" },
+    area:     { en: "Area 35",          hi: "क्षेत्र 35",          gu: "વિસ્તાર 35" } },
+
+  // ===== ROUTE 8 =====
+  { id: "T36", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 36 name",  hi: "देरासर 36 का नाम",  gu: "દેરાસર 36 નું નામ" },
+    mulnayak: { en: "Mulnayak 36 name", hi: "मूलनायक 36 का नाम", gu: "મૂળનાયક 36 નું નામ" },
+    area:     { en: "Area 36",          hi: "क्षेत्र 36",          gu: "વિસ્તાર 36" } },
+  { id: "T37", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 37 name",  hi: "देरासर 37 का नाम",  gu: "દેરાસર 37 નું નામ" },
+    mulnayak: { en: "Mulnayak 37 name", hi: "मूलनायक 37 का नाम", gu: "મૂળનાયક 37 નું નામ" },
+    area:     { en: "Area 37",          hi: "क्षेत्र 37",          gu: "વિસ્તાર 37" } },
+  { id: "T38", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 38 name",  hi: "देरासर 38 का नाम",  gu: "દેરાસર 38 નું નામ" },
+    mulnayak: { en: "Mulnayak 38 name", hi: "मूलनायक 38 का नाम", gu: "મૂળનાયક 38 નું નામ" },
+    area:     { en: "Area 38",          hi: "क्षेत्र 38",          gu: "વિસ્તાર 38" } },
+  { id: "T39", lat: 19.0000, lng: 72.0000, shikharbandi: true,
+    derasar:  { en: "Derasar 39 name",  hi: "देरासर 39 का नाम",  gu: "દેરાસર 39 નું નામ" },
+    mulnayak: { en: "Mulnayak 39 name", hi: "मूलनायक 39 का नाम", gu: "મૂળનાયક 39 નું નામ" },
+    area:     { en: "Area 39",          hi: "क्षेत्र 39",          gu: "વિસ્તાર 39" } },
+  { id: "T40", lat: 19.0000, lng: 72.0000, shikharbandi: false,
+    derasar:  { en: "Derasar 40 name",  hi: "देरासर 40 का नाम",  gu: "દેરાસર 40 નું નામ" },
+    mulnayak: { en: "Mulnayak 40 name", hi: "मूलनायक 40 का नाम", gu: "મૂળનાયક 40 નું નામ" },
+    area:     { en: "Area 40",          hi: "क्षेत्र 40",          gu: "વિસ્તાર 40" } }
+
+];
+
+// stops = temple ids in visiting order
+const ROUTES = [
+  { name: { en: "Route 1", hi: "मार्ग 1", gu: "માર્ગ 1" }, stops: ["T01", "T02", "T03", "T04", "T05"] },
+  { name: { en: "Route 2", hi: "मार्ग 2", gu: "માર્ગ 2" }, stops: ["T06", "T07", "T08", "T09", "T10"] },
+  { name: { en: "Route 3", hi: "मार्ग 3", gu: "માર્ગ 3" }, stops: ["T11", "T12", "T13", "T14", "T15"] },
+  { name: { en: "Route 4", hi: "मार्ग 4", gu: "માર્ગ 4" }, stops: ["T16", "T17", "T18", "T19", "T20"] },
+  { name: { en: "Route 5", hi: "मार्ग 5", gu: "માર્ગ 5" }, stops: ["T21", "T22", "T23", "T24", "T25"] },
+  { name: { en: "Route 6", hi: "मार्ग 6", gu: "માર્ગ 6" }, stops: ["T26", "T27", "T28", "T29", "T30"] },
+  { name: { en: "Route 7", hi: "मार्ग 7", gu: "માર્ગ 7" }, stops: ["T31", "T32", "T33", "T34", "T35"] },
+  { name: { en: "Route 8", hi: "मार्ग 8", gu: "માર્ગ 8" }, stops: ["T36", "T37", "T38", "T39", "T40"] }
+];
+
+/* =====================================================================
+   TRANSLATIONS (edit this)
+   ===================================================================== */
+const UI_TEXT = {
+  title:        { en: "Borivali Derasar Yatra", hi: "बोरीवली देरासर यात्रा", gu: "બોરીવલી દેરાસર યાત્રા" },
+  subtitle:     { en: "Choose a route to begin.", hi: "शुरू करने के लिए एक मार्ग चुनें।", gu: "શરૂ કરવા માટે એક માર્ગ પસંદ કરો." },
+  start:        { en: "Start navigation", hi: "नेविगेशन शुरू करें", gu: "નેવિગેશન શરૂ કરો" },
+  temples:      { en: "temples", hi: "देरासर", gu: "દેરાસર" },
+  derasar:      { en: "Derasar", hi: "देरासर", gu: "દેરાસર" },
+  mulnayak:     { en: "Mulnayak", hi: "मूलनायक", gu: "મૂળનાયક" },
+  area:         { en: "Area / Landmark", hi: "क्षेत्र / पहचान स्थल", gu: "વિસ્તાર / લેન્ડમાર્ક" },
+  shikharbandi: { en: "Shikhar bandhi", hi: "शिखरबंदी", gu: "શિખરબંધી" },
+  yes:          { en: "Yes", hi: "हाँ", gu: "હા" },
+  no:           { en: "No", hi: "नहीं", gu: "ના" }
+};
+
+/* =====================================================================
+   RENDERING (do not edit)
+   ===================================================================== */
+(function () {
+  "use strict";
+  let lang = "en";
+
+  const tr = obj => (obj && (obj[lang] || obj.en)) || "";
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function isValid(t) {
+    return Number.isFinite(t.lat) && Math.abs(t.lat) <= 90 &&
+           Number.isFinite(t.lng) && Math.abs(t.lng) <= 180 &&
+           typeof t.shikharbandi === "boolean" &&
+           [t.derasar, t.mulnayak, t.area].every(f => f && f.en);
+  }
+
+  const byId = new Map();
+  TEMPLES.forEach(t => {
+    if (!t || !t.id) return console.warn("Temple without an id skipped", t);
+    if (byId.has(t.id)) return console.warn("Duplicate temple id skipped: " + t.id);
+    byId.set(t.id, t);
+  });
+
+  // Resolve each route once, so warnings are not repeated
+  const routes = ROUTES.map(route => ({
+    name: route.name,
+    temples: (route.stops || []).reduce((list, id) => {
+      const t = byId.get(id);
+      if (t && isValid(t)) list.push(t);
+      else console.warn("Missing or malformed temple skipped: " + id);
+      return list;
+    }, [])
+  }));
+
+  function mapsUrl(temples) {
+    const points = temples.map(t => t.lat + "," + t.lng);
+    const destination = points.pop();
+    let url = "https://www.google.com/maps/dir/?api=1" +
+              "&destination=" + encodeURIComponent(destination);
+    if (points.length) url += "&waypoints=" + encodeURIComponent(points.join("|"));
+    return url + "&travelmode=" + encodeURIComponent(CONFIG.TRAVEL_MODE);
+  }
+
+  function templeItem(t, index) {
+    const li = el("li");
+    const num = el("span", "num", index + 1 + ".");
+    const dl = el("dl");
+    [
+      ["derasar", tr(t.derasar)],
+      ["mulnayak", tr(t.mulnayak)],
+      ["area", tr(t.area)],
+      ["shikharbandi", tr(t.shikharbandi ? UI_TEXT.yes : UI_TEXT.no)]
+    ].forEach(([key, value]) => {
+      const row = el("div");
+      row.append(el("dt", "", tr(UI_TEXT[key])), el("dd", "", value));
+      dl.append(row);
+    });
+    li.append(num, dl);
+    return li;
+  }
+
+  function routeCard(route, isOpen) {
+    const details = el("details", isOpen ? "no-anim" : "");
+    details.open = isOpen;
+    details.addEventListener("toggle", () => {
+      if (!details.open) details.classList.remove("no-anim");
+    });
+
+    const summary = el("summary");
+    const heading = el("span");
+    heading.append(
+      el("span", "route-name", tr(route.name)),
+      el("span", "route-count", route.temples.length + " " + tr(UI_TEXT.temples))
+    );
+    const chevron = el("span", "chevron");
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(heading, chevron);
+
+    const body = el("div", "body");
+    if (route.temples.length) {
+      const link = el("a", "start", tr(UI_TEXT.start));
+      link.href = mapsUrl(route.temples);
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", tr(UI_TEXT.start) + " – " + tr(route.name));
+      body.append(link);
+    }
+    const list = el("ol");
+    route.temples.forEach((t, i) => list.append(templeItem(t, i)));
+    body.append(list);
+
+    details.append(summary, body);
+    return details;
+  }
+
+  function render() {
+    const container = document.getElementById("routes");
+    const open = Array.from(container.children, d => d.open);
+
+    document.documentElement.lang = lang;
+    document.title = tr(UI_TEXT.title);
+    document.getElementById("title").textContent = tr(UI_TEXT.title);
+    document.getElementById("subtitle").textContent = tr(UI_TEXT.subtitle);
+    document.querySelectorAll("[data-lang]").forEach(button => {
+      button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+    });
+
+    container.replaceChildren(...routes.map((r, i) => routeCard(r, Boolean(open[i]))));
+  }
+
+  document.querySelectorAll("[data-lang]").forEach(button => {
+    button.addEventListener("click", () => {
+      lang = button.dataset.lang;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
