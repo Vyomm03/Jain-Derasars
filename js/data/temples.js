@@ -68,7 +68,7 @@ export const TEMPLES = [
     area:     { en: "Yogi Nagar", hi: "योगी नगर", gu: "યોગી નગર" }
   },
   {
-    id: "T11", lat: 19.240118439918888, lng: 72.84591126822177, shikharbandi: false, tirthankar: 20,
+    id: "T11", lat: 19.240111421400332, lng: 72.84585393127502, shikharbandi: false, tirthankar: 20,
     derasar:  { en: "Devki Nagar Derasar", hi: "देवकी नगर देरासर", gu: "દેવકી નગર દેરાસર" },
     mulnayak: { en: "Munisuvrat Bhagwan", hi: "मुनिसुव्रत भगवान", gu: "મુનિસુવ્રત ભગવાન" },
     area:     { en: "Devki Nagar", hi: "देवकी नगर", gu: "દેવકી નગર" }
