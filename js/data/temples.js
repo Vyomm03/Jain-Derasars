@@ -68,7 +68,7 @@ export const TEMPLES = [
     area:     { en: "Yogi Nagar", hi: "योगी नगर", gu: "યોગી નગર" }
   },
   {
-    id: "T11", lat: 19.24225605831912, lng: 72.84622542124616, shikharbandi: false, tirthankar: 20,
+    id: "T11", lat: 19.240118439918888, lng: 72.84591126822177, shikharbandi: false, tirthankar: 20,
     derasar:  { en: "Devki Nagar Derasar", hi: "देवकी नगर देरासर", gu: "દેવકી નગર દેરાસર" },
     mulnayak: { en: "Munisuvrat Bhagwan", hi: "मुनिसुव्रत भगवान", gu: "મુનિસુવ્રત ભગવાન" },
     area:     { en: "Devki Nagar", hi: "देवकी नगर", gu: "દેવકી નગર" }
@@ -100,7 +100,7 @@ export const TEMPLES = [
     area:     { en: "Satra Park", hi: "सत्रा पार्क", gu: "સત્રા પાર્ક" }
   },
   {
-    id: "T16", lat: 19.224353759290892, lng: 72.84729462707271, shikharbandi: false, tirthankar: 3,
+    id: "T16", lat: 19.224138003021466, lng: 72.84794097116905, shikharbandi: false, tirthankar: 3,
     derasar:  { en: "Shree Shimpoli Kasturpark Shwetambar Murti Pujak Jain Sangh", hi: "श्री शिंपोली कस्तूरपार्क श्वेतांबर मूर्तिपूजक जैन संघ", gu: "શ્રી શિંપોલી કસ્તૂરપાર્ક શ્વેતાંબર મૂર્તિપૂજક જૈન સંઘ" },
     mulnayak: { en: "Shambhavnath Bhagwan", hi: "संभवनाथ भगवान", gu: "સંભવનાથ ભગવાન" },
     area:     { en: "Kastur Park (beside fitness factory)", hi: "कस्तूर पार्क (फ़िटनेस फ़ैक्टरी के पास)", gu: "કસ્તૂર પાર્ક (ફિટનેસ ફેક્ટરીની બાજુમાં)" }
@@ -164,7 +164,7 @@ export const TEMPLES = [
     area:     { en: "Green Ridge Tower", hi: "ग्रीन रिज टावर", gu: "ગ્રીન રિજ ટાવર" }
   },
   {
-    id: "T26", lat: 19.21718063884098, lng: 72.84139707963375, shikharbandi: false, tirthankar: 20,
+    id: "T26", lat: 19.21709187565005, lng: 72.84155915558658, shikharbandi: false, tirthankar: 20,
     derasar:  { en: "Kalyankari Satyanagar Shwetambar Murtipujak Jain Sangh", hi: "कल्याणकारी सत्यनगर श्वेतांबर मूर्तिपूजक जैन संघ", gu: "કલ્યાણકારી સત્યનગર શ્વેતાંબર મૂર્તિપૂજક જૈન સંઘ" },
     mulnayak: { en: "Munisuvrat Swami", hi: "मुनिसुव्रत स्वामी", gu: "મુનિસુવ્રત સ્વામી" },
     area:     { en: "Satya Nagar (Shiva Darshan Building)", hi: "सत्य नगर (शिवा दर्शन बिल्डिंग)", gu: "સત્ય નગર (શિવા દર્શન બિલ્ડિંગ)" }
