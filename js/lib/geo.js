@@ -25,9 +25,22 @@ export function formatDistance(meters) {
   if (!Number.isFinite(meters)) return "";
   if (meters < 1000) {
     const rounded = Math.max(10, Math.round(meters / 10) * 10);
-    return rounded + " m";
+    return `${rounded}\u00A0m`;
   }
-  return (meters / 1000).toFixed(1) + " km";
+  return `${(meters / 1000).toFixed(1)}\u00A0km`;
+}
+
+/**
+ * Sums consecutive stop-to-stop Haversine distances along a route (meters).
+ * Does not compute or invent walking times.
+ */
+export function estimateRouteDistanceMeters(temples) {
+  if (!temples || temples.length < 2) return 0;
+  let total = 0;
+  for (let i = 1; i < temples.length; i++) {
+    total += haversineMeters(temples[i - 1], temples[i]);
+  }
+  return total;
 }
 
 /**
@@ -68,7 +81,22 @@ export function computeRouteMinDistance(userPos, temples) {
 }
 
 /**
- * Orders temples into a sensible walking path starting from `startPos`
+ * Orients a curated route so the closer endpoint (first vs last stop) starts first.
+ */
+export function orientRouteForUser(userPos, temples) {
+  if (!userPos || !temples || temples.length < 2) {
+    return { temples: temples ? temples.slice() : [], reversed: false };
+  }
+  const distStart = haversineMeters(userPos, temples[0]);
+  const distEnd = haversineMeters(userPos, temples[temples.length - 1]);
+  if (distEnd < distStart) {
+    return { temples: temples.slice().reverse(), reversed: true };
+  }
+  return { temples: temples.slice(), reversed: false };
+}
+
+/**
+ * Orders temples into a sensible path starting from `startPos`
  * using Nearest-Neighbor followed by a 2-opt refinement pass.
  */
 export function orderNearestPath(startPos, temples) {

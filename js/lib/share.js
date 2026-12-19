@@ -1,7 +1,8 @@
 /**
- * Encodes and decodes custom temple selections in URL query parameter `?r=...`
- * so users can share routes without any backend.
+ * Encodes and decodes custom temple selections (`?r=...`) and language (`?lang=...`)
+ * in URL query parameters so routes can be shared without any backend.
  */
+const VALID_LANGS = new Set(["en", "hi", "gu"]);
 
 function toCompactToken(id) {
   const match = /^T0*(\d+)$/i.exec(id);
@@ -39,18 +40,32 @@ export function decodeSelectionFromSearch(search, byId) {
   return ids;
 }
 
-export function buildShareUrl(ids, locationObj = window.location) {
-  const base = locationObj.origin && locationObj.origin !== "null"
-    ? locationObj.origin + locationObj.pathname
-    : locationObj.href.split("?")[0].split("#")[0];
-
-  if (!ids || ids.length === 0) return base;
-  const encoded = ids.map(toCompactToken).join(",");
-  return `${base}?r=${encodeURIComponent(encoded)}`;
+export function decodeLangFromSearch(search) {
+  if (!search) return null;
+  const params = new URLSearchParams(search);
+  const lang = (params.get("lang") || "").trim().toLowerCase();
+  return VALID_LANGS.has(lang) ? lang : null;
 }
 
-export function syncUrlSelection(ids) {
+export function buildShareUrl(ids, lang = "en", locationObj = window.location) {
+  const base =
+    locationObj.origin && locationObj.origin !== "null"
+      ? locationObj.origin + locationObj.pathname
+      : locationObj.href.split("?")[0].split("#")[0];
+
+  const params = new URLSearchParams();
+  if (ids && ids.length > 0) {
+    params.set("r", ids.map(toCompactToken).join(","));
+  }
+  if (lang && lang !== "en" && VALID_LANGS.has(lang)) {
+    params.set("lang", lang);
+  }
+  const qs = params.toString();
+  return qs ? `${base}?${qs}` : base;
+}
+
+export function syncUrlSelection(ids, lang = "en") {
   if (typeof window === "undefined" || !window.history?.replaceState) return;
-  const nextUrl = buildShareUrl(ids, window.location);
+  const nextUrl = buildShareUrl(ids, lang, window.location);
   window.history.replaceState(null, "", nextUrl);
 }

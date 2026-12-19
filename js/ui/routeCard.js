@@ -1,125 +1,291 @@
 import { UI_TEXT } from "../data/i18n.js";
-import { formatDistance } from "../lib/geo.js";
+import { estimateRouteDistanceMeters, formatDistance } from "../lib/geo.js";
 import { buildMapsLegs } from "../lib/maps.js";
 import { el, formatTemplate, tr } from "./dom.js";
+import {
+  chevronIcon,
+  copyIcon,
+  diyaIcon,
+  mapsIcon,
+  swapIcon
+} from "./icons.js";
 
-function createTempleItem(temple, index, lang) {
-  const li = el("li");
-  const num = el("span", "num", `${index + 1}.`);
-  const dl = el("dl");
+function createHoldToConfirmButton(label, onConfirm) {
+  const btn = el("button", "btn btn-quiet hold-btn");
+  btn.type = "button";
+  const fill = el("span", "hold-fill");
+  fill.setAttribute("aria-hidden", "true");
+  const text = el("span", "", label);
+  btn.append(fill, text);
 
-  const fields = [
-    ["derasar", tr(temple.derasar, lang)],
-    ["mulnayak", tr(temple.mulnayak, lang)],
-    ["area", tr(temple.area, lang)],
-    ["shikharbandi", tr(temple.shikharbandi ? UI_TEXT.yes : UI_TEXT.no, lang)]
-  ];
+  let timer = null;
+  let started = false;
+  const HOLD_MS = 850;
 
-  for (const [key, value] of fields) {
-    const row = el("div");
-    row.append(el("dt", "", tr(UI_TEXT[key], lang)), el("dd", "", value));
-    dl.append(row);
+  const cancel = () => {
+    if (!started) return;
+    started = false;
+    clearTimeout(timer);
+    timer = null;
+    fill.style.transition = "transform 180ms cubic-bezier(0.4, 0, 0.2, 1)";
+    fill.style.transform = "scaleX(0)";
+  };
+
+  const start = () => {
+    if (started) return;
+    started = true;
+    fill.style.transition = `transform ${HOLD_MS}ms linear`;
+    fill.style.transform = "scaleX(1)";
+    timer = setTimeout(() => {
+      started = false;
+      fill.style.transition = "none";
+      fill.style.transform = "scaleX(0)";
+      onConfirm();
+    }, HOLD_MS);
+  };
+
+  btn.addEventListener("pointerdown", start);
+  btn.addEventListener("pointerup", cancel);
+  btn.addEventListener("pointerleave", cancel);
+  btn.addEventListener("pointercancel", cancel);
+  btn.addEventListener("keydown", e => {
+    if ((e.key === " " || e.key === "Enter") && !e.repeat) start();
+  });
+  btn.addEventListener("keyup", e => {
+    if (e.key === " " || e.key === "Enter") cancel();
+  });
+
+  return btn;
+}
+
+function createStopItem(temple, index, lang, visitedIds, onToggleVisited, showRouteBadge) {
+  const isVisited = visitedIds.has(temple.id);
+  const li = el("li", isVisited ? "yatra-stop is-visited" : "yatra-stop");
+  const delayMs = Math.min(index, 7) * 28;
+  li.style.animationDelay = `${delayMs}ms`;
+
+  const rail = el("div", "stop-rail");
+  rail.append(el("span", "stop-medallion", String(index + 1)));
+
+  const content = el("div", "stop-content");
+  content.append(el("p", "stop-name", tr(temple.derasar, lang)));
+  content.append(
+    el("p", "stop-mulnayak", `${tr(UI_TEXT.mulnayak, lang)} — ${tr(temple.mulnayak, lang)}`)
+  );
+
+  const areaParts = [tr(temple.area, lang)];
+  if (showRouteBadge && temple._routeLabel) {
+    areaParts.push(temple._routeLabel);
+  }
+  content.append(el("p", "stop-area", areaParts.join(" · ")));
+
+  if (temple.address) {
+    content.append(el("p", "stop-address", tr(temple.address, lang)));
   }
 
-  li.append(num, dl);
+  // Drop "Shikhar bandhi: No" clutter — show only when true.
+  if (temple.shikharbandi === true) {
+    content.append(el("span", "stop-tag", tr(UI_TEXT.shikharbandi, lang)));
+  }
+
+  const visitedBtn = el("button", "visited-btn");
+  visitedBtn.type = "button";
+  visitedBtn.setAttribute("aria-pressed", String(isVisited));
+  visitedBtn.setAttribute(
+    "aria-label",
+    `${tr(UI_TEXT.markVisited, lang)}: ${tr(temple.derasar, lang)}`
+  );
+  visitedBtn.append(diyaIcon("diya-svg"));
+  visitedBtn.addEventListener("click", () => {
+    const next = !visitedIds.has(temple.id);
+    onToggleVisited(temple.id, next);
+    visitedBtn.setAttribute("aria-pressed", String(next));
+    li.classList.toggle("is-visited", next);
+  });
+
+  li.append(rail, content, visitedBtn);
   return li;
 }
 
 /**
- * Renders a collapsible <details> route card used across curated, near-me,
- * Tirthankar-filtered, and custom routes.
+ * Renders a smooth, collapsible route card using <button aria-expanded>
+ * and grid-template-rows animation.
  */
 export function createRouteCard(options, lang) {
   const {
+    badge = "",
     title,
+    rangeText = "",
     temples,
+    travelMode = "walking",
     isOpen = false,
     isNearest = false,
     minDistanceMeters = null,
-    subtitleNote = "",
+    note = "",
+    visitedIds = new Set(),
+    onToggleVisited = () => {},
+    onClearVisited = null,
+    onCopyLink = null,
+    onFlipDirection = null,
     extraActions = [],
-    onToggle = null
+    onToggleOpen = null,
+    showRouteBadgeOnStops = false
   } = options;
 
-  const classes = [];
-  if (isOpen) classes.push("no-anim");
-  if (isNearest) classes.push("is-nearest");
+  const cardClasses = ["route-card"];
+  if (isOpen) cardClasses.push("is-open");
+  if (isNearest) cardClasses.push("is-nearest");
 
-  const details = el("details", classes.join(" "));
-  details.open = Boolean(isOpen);
-  details.addEventListener("toggle", () => {
-    if (!details.open) details.classList.remove("no-anim");
-    if (onToggle) onToggle(details.open);
-  });
+  const article = el("article", cardClasses.join(" "));
+  const panelId = `panel-${Math.random().toString(36).slice(2, 9)}`;
 
-  const summary = el("summary");
-  const heading = el("span");
-  heading.append(el("span", "route-name", title));
+  const headerBtn = el("button", "route-header");
+  headerBtn.type = "button";
+  headerBtn.setAttribute("aria-expanded", String(Boolean(isOpen)));
+  headerBtn.setAttribute("aria-controls", panelId);
+
+  if (badge) {
+    headerBtn.append(el("span", "route-num", badge));
+  }
+
+  const heading = el("span", "route-heading");
+  const titleEl = el("h2", "route-title", title);
+  heading.append(titleEl);
 
   const countWord =
     temples.length === 1 ? tr(UI_TEXT.templeSingular, lang) : tr(UI_TEXT.temples, lang);
-  const countLine = el("span", "route-count");
-  countLine.append(document.createTextNode(`${temples.length} ${countWord}`));
+  const metaParts = [`${temples.length} ${countWord}`];
 
-  if (Number.isFinite(minDistanceMeters)) {
-    countLine.append(document.createTextNode(" · "));
-    if (isNearest) {
-      countLine.append(
-        el("span", "route-nearest", tr(UI_TEXT.nearestBadge, lang)),
-        document.createTextNode(" · ")
-      );
-    }
-    countLine.append(
-      document.createTextNode(`${formatDistance(minDistanceMeters)} ${tr(UI_TEXT.awaySuffix, lang)}`)
+  if (rangeText) metaParts.push(rangeText);
+
+  const routeDist = estimateRouteDistanceMeters(temples);
+  if (routeDist > 0) {
+    metaParts.push(`~${formatDistance(routeDist)}`);
+  }
+
+  const visitedHere = temples.filter(t => visitedIds.has(t.id)).length;
+  if (visitedHere > 0) {
+    metaParts.push(
+      formatTemplate(tr(UI_TEXT.visitedCount, lang), {
+        n: visitedHere,
+        total: temples.length
+      })
     );
   }
 
-  heading.append(countLine);
+  const metaEl = el("p", "route-meta");
+  if (isNearest && Number.isFinite(minDistanceMeters)) {
+    metaEl.append(
+      el("span", "nearest-tag", tr(UI_TEXT.nearestBadge, lang)),
+      document.createTextNode(
+        ` · ${formatDistance(minDistanceMeters)} ${tr(UI_TEXT.awaySuffix, lang)} · `
+      )
+    );
+  } else if (Number.isFinite(minDistanceMeters)) {
+    metaEl.append(
+      document.createTextNode(
+        `${formatDistance(minDistanceMeters)} ${tr(UI_TEXT.awaySuffix, lang)} · `
+      )
+    );
+  }
+  metaEl.append(document.createTextNode(metaParts.join(" · ")));
+  heading.append(metaEl);
 
-  const chevron = el("span", "chevron");
-  chevron.setAttribute("aria-hidden", "true");
-  summary.append(heading, chevron);
+  const chevWrap = el("span", "chevron-wrap");
+  chevWrap.setAttribute("aria-hidden", "true");
+  chevWrap.append(chevronIcon("chevron"));
 
-  const body = el("div", "body");
+  headerBtn.append(heading, chevWrap);
+
+  const panel = el("div", "accordion-panel");
+  panel.id = panelId;
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-label", title);
+
+  const inner = el("div", "accordion-inner");
+
+  if (note) {
+    inner.append(el("p", "panel-note", note));
+  }
+
+  const list = el("ol", "yatra-path");
+  temples.forEach((temple, idx) =>
+    list.append(
+      createStopItem(
+        temple,
+        idx,
+        lang,
+        visitedIds,
+        onToggleVisited,
+        showRouteBadgeOnStops
+      )
+    )
+  );
+  inner.append(list);
+
+  // Actions at the end of the expanded route
+  const actionsWrap = el("div", "card-actions");
 
   if (temples.length > 0) {
-    const legs = buildMapsLegs(temples);
-    const linksWrap = el("div", "actions-stack");
-
+    const legs = buildMapsLegs(temples, travelMode);
     for (const leg of legs) {
       const label = leg.part
         ? formatTemplate(tr(UI_TEXT.startPart, lang), { n: leg.part })
         : tr(UI_TEXT.start, lang);
-      const link = el("a", "start", label);
+      const link = el("a", "btn btn-primary");
       link.href = leg.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.setAttribute("aria-label", `${label} – ${title}`);
-      linksWrap.append(link);
+      link.append(mapsIcon("icon"), el("span", "", label));
+      actionsWrap.append(link);
     }
-    body.append(linksWrap);
   }
 
-  if (subtitleNote) {
-    body.append(el("p", "card-note", subtitleNote));
+  const secondaryRow = el("div", "secondary-row");
+  if (onCopyLink) {
+    const copyBtn = el("button", "btn btn-quiet");
+    copyBtn.type = "button";
+    copyBtn.append(copyIcon("icon"), el("span", "", tr(UI_TEXT.copyLink, lang)));
+    copyBtn.addEventListener("click", () => onCopyLink(copyBtn));
+    secondaryRow.append(copyBtn);
   }
 
-  if (extraActions.length > 0) {
-    const actionsRow = el("div", "card-actions");
-    for (const action of extraActions) {
-      const btn = el("button", "btn", action.label);
-      btn.type = "button";
-      btn.disabled = Boolean(action.disabled);
-      btn.addEventListener("click", action.onClick);
-      actionsRow.append(btn);
-    }
-    body.append(actionsRow);
+  if (onFlipDirection && temples.length >= 2) {
+    const flipBtn = el("button", "btn btn-quiet");
+    flipBtn.type = "button";
+    flipBtn.append(swapIcon("icon"), el("span", "", tr(UI_TEXT.flipDirection, lang)));
+    flipBtn.addEventListener("click", onFlipDirection);
+    secondaryRow.append(flipBtn);
   }
 
-  const list = el("ol");
-  temples.forEach((temple, idx) => list.append(createTempleItem(temple, idx, lang)));
-  body.append(list);
+  for (const act of extraActions) {
+    const btn = el("button", "btn btn-quiet", act.label);
+    btn.type = "button";
+    btn.disabled = Boolean(act.disabled);
+    btn.addEventListener("click", act.onClick);
+    secondaryRow.append(btn);
+  }
 
-  details.append(summary, body);
-  return details;
+  if (onClearVisited && visitedHere > 0) {
+    secondaryRow.append(
+      createHoldToConfirmButton(tr(UI_TEXT.holdToClearVisited, lang), onClearVisited)
+    );
+  }
+
+  if (secondaryRow.children.length > 0) {
+    actionsWrap.append(secondaryRow);
+  }
+  inner.append(actionsWrap);
+  panel.append(inner);
+
+  headerBtn.addEventListener("click", () => {
+    const openNext = !article.classList.contains("is-open");
+    article.classList.toggle("is-open", openNext);
+    headerBtn.setAttribute("aria-expanded", String(openNext));
+    if (onToggleOpen) onToggleOpen(openNext);
+  });
+
+  article.append(headerBtn, panel);
+  return article;
 }
