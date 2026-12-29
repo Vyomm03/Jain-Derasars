@@ -2,14 +2,12 @@
  * Trilingual UI strings (English, Hindi, Gujarati).
  */
 export const UI_TEXT = {
-  eyebrow:            { en: "Borivali · Mumbai", hi: "बोरीवली · मुंबई", gu: "બોરીવલી · મુંબઈ" },
   title:              { en: "Borivali Derasar Yatra", hi: "बोरीवली देरासर यात्रा", gu: "બોરીવલી દેરાસર યાત્રા" },
   subtitle:           {
     en: "39 Jain derasars in 8 walking routes — choose a route, filter by Tirthankar, or build your own.",
     hi: "8 पैदल मार्गों में 39 जैन देरासर — एक मार्ग चुनें, तीर्थंकर के अनुसार खोजें, या अपना मार्ग बनाएँ।",
     gu: "8 ચાલવાના માર્ગોમાં 39 જૈન દેરાસર — એક માર્ગ પસંદ કરો, તીર્થંકર મુજબ શોધો, અથવા તમારો માર્ગ બનાવો."
   },
-  factsBadge:         { en: "39 derasars · 8 routes", hi: "39 देरासर · 8 मार्ग", gu: "39 દેરાસર · 8 માર્ગ" },
 
   start:              { en: "Start navigation", hi: "नेविगेशन शुरू करें", gu: "નેવિગેશન શરૂ કરો" },
   startPart:          { en: "Start navigation (Part {n})", hi: "नेविगेशन शुरू करें (भाग {n})", gu: "નેવિગેશન શરૂ કરો (ભાગ {n})" },
@@ -85,13 +83,24 @@ export const UI_TEXT = {
   copyFallback:       { en: "Share URL updated in address bar.", hi: "लिंक एड्रेस बार में अपडेट हो गया है।", gu: "લિંક એડ્રેસ બારમાં અપડેટ થઈ ગઈ છે." },
   editSelection:      { en: "Edit selection", hi: "चयन बदलें", gu: "પસંદગી બદલો" },
 
+  // Route 8 shortcut note
+  route8ShortcutCaption: {
+    en: "Shortcut: Take the path marked by the red arrows beside Sudhir Phadke Flyover to reach Ratan Nagar and the next derasar.",
+    hi: "शॉर्टकट: रतन नगर और अगले देरासर तक पहुँचने के लिए सुधीर फड़के फ्लाईओवर के बगल में लाल तीरों से चिह्नित रास्ते से जाएँ।",
+    gu: "શોર્ટકટ: રતન નગર અને આગળના દેરાસર સુધી પહોંચવા માટે સુધીર ફડકે ફ્લાયઓવરની બાજુમાં લાલ તીરથી દર્શાવેલ રસ્તે જાઓ."
+  },
+  route8ShortcutAlt: {
+    en: "Google Street View of Vrindavan Road beside Sudhir Phadke Flyover, with red arrows marking the shortcut path towards Ratan Nagar.",
+    hi: "सुधीर फड़के फ्लाईओवर के बगल में वृंदावन रोड का Google Street View, जिसमें रतन नगर की ओर जाने वाले शॉर्टकट रास्ते पर लाल तीर बने हैं।",
+    gu: "સુધીર ફડકે ફ્લાયઓવરની બાજુમાં વૃંદાવન રોડનું Google Street View, જેમાં રતન નગર તરફ જતા શોર્ટકટ રસ્તા પર લાલ તીર દર્શાવેલા છે."
+  },
+
   // Footer trust layer
   footerAbout:        {
-    en: "A quiet, community-made guide for Jain derasar yatra in Borivali and nearby.",
-    hi: "बोरीवली और आसपास की जैन देरासर यात्रा के लिए एक सरल सामुदायिक मार्गदर्शिका।",
-    gu: "બોરીવલી અને આસપાસની જૈન દેરાસર યાત્રા માટે એક સરળ સામુદાયિક માર્ગદર્શિકા."
+    en: "A guide for Jain derasar yatra in Borivali and nearby.",
+    hi: "बोरीवली और आसपास की जैन देरासर यात्रा के लिए एक मार्गदर्शिका।",
+    gu: "બોરીવલી અને આસપાસની જૈન દેરાસર યાત્રા માટે એક માર્ગદર્શિકા."
   },
-  lastVerifiedLabel:  { en: "Last verified", hi: "अंतिम सत्यापन", gu: "છેલ્લી ચકાસણી" },
   reportCorrection:   { en: "Report a correction", hi: "सुधार भेजें", gu: "સુધારો જણાવો" },
   footerClosing:      { en: "Pranam · Have a peaceful yatra.", hi: "प्रणाम · आपकी यात्रा मंगलमय हो।", gu: "પ્રણામ · આપની યાત્રા મંગલમય હો." },
 

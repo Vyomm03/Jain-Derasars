@@ -129,7 +129,8 @@ export function createRouteCard(options, lang) {
     onFlipDirection = null,
     extraActions = [],
     onToggleOpen = null,
-    showRouteBadgeOnStops = false
+    showRouteBadgeOnStops = false,
+    shortcut = null
   } = options;
 
   const cardClasses = ["route-card"];
@@ -209,7 +210,7 @@ export function createRouteCard(options, lang) {
   }
 
   const list = el("ol", "yatra-path");
-  temples.forEach((temple, idx) =>
+  temples.forEach((temple, idx) => {
     list.append(
       createStopItem(
         temple,
@@ -219,8 +220,27 @@ export function createRouteCard(options, lang) {
         onToggleVisited,
         showRouteBadgeOnStops
       )
-    )
-  );
+    );
+
+    const nextTemple = temples[idx + 1];
+    if (
+      shortcut &&
+      nextTemple &&
+      ((temple.id === shortcut.stopA && nextTemple.id === shortcut.stopB) ||
+        (temple.id === shortcut.stopB && nextTemple.id === shortcut.stopA))
+    ) {
+      const shortcutLi = el("li", "yatra-shortcut");
+      const fig = el("figure", "shortcut-figure");
+      const img = el("img", "shortcut-img");
+      img.src = shortcut.imageSrc;
+      img.alt = shortcut.alt;
+      img.loading = "lazy";
+      const cap = el("figcaption", "shortcut-caption", shortcut.caption);
+      fig.append(img, cap);
+      shortcutLi.append(fig);
+      list.append(shortcutLi);
+    }
+  });
   inner.append(list);
 
   // Actions at the end of the expanded route

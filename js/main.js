@@ -368,6 +368,17 @@ function renderRoutesView(container) {
         ? tr(UI_TEXT.reversedNote, state.lang)
         : "";
 
+    const shortcut =
+      entry.route.id === "R8"
+        ? {
+            stopA: "T38",
+            stopB: "T39",
+            imageSrc: "assets/route8-shortcut.png",
+            alt: tr(UI_TEXT.route8ShortcutAlt, state.lang),
+            caption: tr(UI_TEXT.route8ShortcutCaption, state.lang)
+          }
+        : null;
+
     return createRouteCard(
       {
         badge: String(entry.route.number).padStart(2, "0"),
@@ -379,6 +390,7 @@ function renderRoutesView(container) {
         isNearest: Boolean(state.userPos) && sortedIdx === 0,
         minDistanceMeters: entry.minDist,
         note,
+        shortcut,
         visitedIds: state.visitedIds,
         onToggleVisited: handleToggleVisited,
         onClearVisited: handleClearVisited,
@@ -597,11 +609,6 @@ function renderFooter() {
   const lang = state.lang;
 
   const about = el("p", "", tr(UI_TEXT.footerAbout, lang));
-  const verified = el(
-    "p",
-    "",
-    `${tr(UI_TEXT.lastVerifiedLabel, lang)}: ${CONFIG.LAST_VERIFIED}`
-  );
 
   const linksRow = el("div", "footer-links");
   linksRow.append(el("span", "", `${tr(UI_TEXT.reportCorrection, lang)}:`));
@@ -612,7 +619,7 @@ function renderFooter() {
   }
 
   const closing = el("p", "footer-closing", tr(UI_TEXT.footerClosing, lang));
-  footer.replaceChildren(about, verified, linksRow, closing);
+  footer.replaceChildren(about, linksRow, closing);
 }
 
 function renderContentOnly() {
@@ -686,10 +693,8 @@ function render() {
   const lang = state.lang;
   document.documentElement.lang = lang;
   document.title = tr(UI_TEXT.title, lang);
-  document.getElementById("eyebrow").textContent = tr(UI_TEXT.eyebrow, lang);
   document.getElementById("title").textContent = tr(UI_TEXT.title, lang);
   document.getElementById("subtitle").textContent = tr(UI_TEXT.subtitle, lang);
-  document.getElementById("facts-line").textContent = tr(UI_TEXT.factsBadge, lang);
 
   document.querySelectorAll("[data-lang]").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.lang === lang));

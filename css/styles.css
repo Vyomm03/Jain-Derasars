@@ -284,7 +284,7 @@ html:lang(gu) h1 {
 }
 
 .subtitle {
-  margin: 0 0 8px;
+  margin: 0;
   max-width: 58ch;
   font-size: clamp(16px, 2.2vw, 17px);
   color: var(--ink-soft);
@@ -861,6 +861,43 @@ html:lang(gu) .route-title {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.02em;
+}
+
+/* Route shortcut note (non-temple visual cue between stops) */
+.yatra-shortcut {
+  position: relative;
+  padding: 6px 0 14px 42px;
+}
+
+.yatra-shortcut::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -14px;
+  left: 14px;
+  transform: translateX(-50%);
+  border-left: 1.5px dotted var(--hairline);
+}
+
+.shortcut-figure {
+  margin: 0;
+  border-radius: var(--r-input);
+  border: 1px solid var(--hairline);
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+.shortcut-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.shortcut-caption {
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: var(--ink-soft);
 }
 
 /* Visited diya/lotus toggle */

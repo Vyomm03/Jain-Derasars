@@ -1,9 +1,10 @@
-const CACHE_NAME = "derasar-yatra-v2";
+const CACHE_NAME = "derasar-yatra-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
+  "./assets/route8-shortcut.png",
   "./js/main.js",
   "./js/data/config.js",
   "./js/data/i18n.js",
